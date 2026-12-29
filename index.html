@@ -153,7 +153,7 @@ function drawPeriod(){
    <div class="arrow"><span>→</span><b>${pct(S('seated'),S('seated')+S('noshow'))}</b><small>着座率</small></div>
    <div class="step"><h3>来た（着座）</h3><div class="big">${S('seated')}</div><div class="sub">こなかった（未着座） ${S('noshow')}名</div></div>
    <div class="arrow"><span>→</span><b>${pct(S('won'),S('seated'))}</b><small>成約率</small></div>
-   <div class="step goal"><h3>成約</h3><div class="big">${S('won')}</div><div class="sub">紹介からの成約 ${ref.won}件（全体 ${A('won')}件）</div></div>
+   <div class="step goal"><h3>成約</h3><div class="big">${S('won')}</div><div class="sub">契約書を結んだ人（入金前も含む）。一度でも入金があれば、その後の解約・クーリングオフも数える。入金前に解約した人は数えない。</div><div class="sub">紹介からの成約 ${ref.won}件（全体 ${A('won')}件）</div></div>
    <div class="step side"><h3>これから面談</h3><div class="big">${A('pending')}</div><div class="sub">結果がまだの人</div></div>`;
   const tr=(name,g,cls)=>`<tr class="${cls||''}"><td>${name}</td><td>${g('inflow')}</td><td>${g('booked')}</td><td>${pct(g('booked'),g('inflow'))}</td><td>${g('seated')}</td><td>${g('noshow')}</td><td>${pct(g('seated'),g('seated')+g('noshow'))}</td><td>${g('won')}</td><td>${pct(g('won'),g('seated'))}</td><td>${g('pending')}</td><td>${g('cancelled')}</td></tr>`;
   let h=rows.filter(r=>r.inflow||r.booked).map(r=>tr(r.source,k=>+r[k]||0)).join('');
