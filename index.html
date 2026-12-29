@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>広告別 数値ボード</title>
+<style>
+:root{--bg:#f6f4ef;--panel:#fff;--fg:#1f2430;--muted:#6b7080;--line:#e4e1d8;--navy:#1F3A5F;--orange:#E8833A;--green:#4C9A6A;--gray:#b9bcc4;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{margin:0;font-size:26px;font-weight:700;color:var(--navy)}
+.upd{color:var(--muted);font-size:13px}
+.lead{color:var(--muted);margin:4px 0 0}
+.lead b{color:var(--fg)}
+select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+h2{margin:0 0 6px;font-size:18px;color:var(--navy)}
+.note{margin:0 0 14px;color:var(--muted);font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.step{flex:1 1 130px;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:#fbfaf7}
+.step h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+.big{font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--muted)}
+.goal{border-color:var(--navy);border-width:2px}
+.side{border-style:dashed}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;color:var(--muted);font-size:12px}
+.arrow span{font-size:20px;line-height:1}
+.arrow b{color:var(--fg);font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr.total td{font-weight:700;background:#faf8f3}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:#fbfaf7}
+.card h3{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+.money{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:6px 0 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{display:grid;grid-template-columns:110px 1fr 220px;gap:10px;align-items:center}
+.lab{font-size:13px;color:var(--muted)}
+.bar{display:flex;height:18px;background:#f0eee8;border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%}
+.val{display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+.val small{color:var(--muted);font-size:12px}
+.defs{font-size:13px;color:var(--muted)}
+.defs ul{margin:6px 0 0;padding-left:1.2em}
+@media(max-width:640px){.arrow{min-width:100%;flex-direction:row;gap:6px}.arrow span{transform:rotate(90deg)}.row{grid-template-columns:80px 1fr}.val{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>広告別 数値ボード</h1>
+    <p class="lead" id="lead"></p>
+  </div>
+  <div>
+    <label class="upd">表示する月　<select id="period"></select></label>
+    <div class="upd" id="updated"></div>
+  </div>
+</header>
+
+<section>
+  <h2>① 集客の流れ</h2>
+  <p class="note">LINEに友だち追加した人（流入）が、面談を予約し、実際に来て、契約するまでの流れです。</p>
+  <div class="flow" id="flow"></div>
+</section>
+
+<section>
+  <h2>② 広告ごとの一覧</h2>
+  <p class="note">選んだ月の数字を広告ごとに並べています。着座率＝来た÷（来た＋こなかった）。成約率＝成約÷来た。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>広告</th><th>流入</th><th>予約</th><th>予約率</th><th>来た（着座）</th><th>こなかった（未着座）</th><th>着座率</th><th>成約</th><th>成約率</th><th>これから面談</th><th>面談前キャンセル</th></tr></thead>
+    <tbody id="adTable"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>③ 月ごとの一覧</h2>
+  <p class="note">広告を選ぶと、その広告の月ごとの数字になります。　<select id="mSource"></select></p>
+  <div class="scroll"><table>
+    <thead><tr><th>月</th><th>流入</th><th>予約</th><th>予約率</th><th>来た（着座）</th><th>こなかった（未着座）</th><th>着座率</th><th>成約</th><th>成約率</th><th>これから面談</th></tr></thead>
+    <tbody id="mTable"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>④ 売上と入金</h2>
+  <p class="note">契約した人を契約日の月でまとめた金額です。クーリングオフ・キャンセルは含みません。</p>
+  <div class="cards" id="finCards"></div>
+  <div class="legend" style="flex-direction:row;gap:16px"><span><i style="background:var(--navy)"></i>入金済み</span><span><i style="background:var(--orange)"></i>未入金</span></div>
+  <div class="rows" id="finChart"></div>
+</section>
+
+<section>
+  <h2>⑤ 未回収の回収予定</h2>
+  <p class="note">まだ入っていないお金が、いつ頃・いくら入るか。色は確かさの順で、青は入金日が決まっている分、オレンジはまだ入るか分からない分、緑は分割で受給後に入る見込みの分です。</p>
+  <div class="cards" id="colCards"></div>
+  <div class="legend">
+    <span><i style="background:var(--navy)"></i><b>入金日が決まっている</b>（支払い期日が決まっているお金）</span>
+    <span><i style="background:var(--orange)"></i><b>契約済み・入金は未確定</b>（契約書だけ先に結び、お客様の返事待ち。入らない可能性あり）</span>
+    <span><i style="background:var(--green)"></i><b>分割の見込み（受給後）</b>（失業保険の受給が始まってから入る見込み。時期は前後する）</span>
+    <span><i style="background:var(--gray)"></i><b>時期が決まっていない</b>（入金日が未定。担当のフォローが必要）</span>
+  </div>
+  <div class="rows" id="colChart"></div>
+</section>
+
+<section class="defs">
+  <h2>数字の数え方</h2>
+  <ul>
+    <li>流入：LINEに友だち追加した人の数（登録日の月）。</li>
+    <li>予約：商談日がその月の人。面談前キャンセルは予約に含みますが、来た・こなかったには含みません。</li>
+    <li>来た（着座）：面談に出た人。こなかった（未着座）：予約したが来なかった人。</li>
+    <li>成約：契約書を結んだ人（入金前も含む）。契約後にキャンセルした人は含みません。</li>
+    <li>これから面談：予約はあるが、まだ結果が入っていない人。</li>
+    <li>お客様の名前など個人の情報は、このページには載せていません。</li>
+  </ul>
+</section>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const D=window.BOARD||{funnel:[],finance:[],collect:[],updated:''};
+const ADS=['Brave','ForestDali','WISDOM','鍛治こうき','かな','不明'];
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+const mLabel=m=>m.slice(0,4)+'年'+Number(m.slice(5))+'月';
+const $=id=>document.getElementById(id);
+const months=[...new Set(D.funnel.map(r=>r.month))].sort();
+document.getElementById('updated').textContent=D.updated?('最終更新 '+D.updated):'';
+const per=$('period');
+per.innerHTML=months.slice().reverse().map(m=>`<option value="${m}">${mLabel(m)}</option>`).join('');
+const cur=months.filter(m=>D.funnel.some(r=>r.month===m&&r.inflow>0)).pop()||months[months.length-1];
+per.value=cur;
+const sum=(rows,k)=>rows.reduce((a,r)=>a+(+r[k]||0),0);
+function drawPeriod(){
+  const m=per.value, rows=D.funnel.filter(r=>r.month===m);
+  const ad=rows.filter(r=>ADS.includes(r.source)), all=rows;
+  const S=k=>sum(ad,k), A=k=>sum(all,k);
+  $('lead').innerHTML=`<b>${mLabel(m)}</b>（広告合計）　予約率 <b>${pct(S('booked'),S('inflow'))}</b>　着座率 <b>${pct(S('seated'),S('seated')+S('noshow'))}</b>　成約率 <b>${pct(S('won'),S('seated'))}</b>　これから面談 <b>${A('pending')}</b>名`;
+  const ref=rows.find(r=>r.source==='リファラル')||{won:0,seated:0};
+  $('flow').innerHTML=`
+   <div class="step"><h3>流入</h3><div class="big">${S('inflow').toLocaleString()}</div><div class="sub">広告からの友だち追加</div></div>
+   <div class="arrow"><span>→</span><b>${pct(S('booked'),S('inflow'))}</b><small>予約率</small></div>
+   <div class="step"><h3>予約</h3><div class="big">${S('booked')}</div><div class="sub">うち面談前キャンセル ${S('cancelled')}名</div></div>
+   <div class="arrow"><span>→</span><b>${pct(S('seated'),S('seated')+S('noshow'))}</b><small>着座率</small></div>
+   <div class="step"><h3>来た（着座）</h3><div class="big">${S('seated')}</div><div class="sub">こなかった（未着座） ${S('noshow')}名</div></div>
+   <div class="arrow"><span>→</span><b>${pct(S('won'),S('seated'))}</b><small>成約率</small></div>
+   <div class="step goal"><h3>成約</h3><div class="big">${S('won')}</div><div class="sub">紹介からの成約 ${ref.won}件（全体 ${A('won')}件）</div></div>
+   <div class="step side"><h3>これから面談</h3><div class="big">${A('pending')}</div><div class="sub">結果がまだの人</div></div>`;
+  const tr=(name,g,cls)=>`<tr class="${cls||''}"><td>${name}</td><td>${g('inflow')}</td><td>${g('booked')}</td><td>${pct(g('booked'),g('inflow'))}</td><td>${g('seated')}</td><td>${g('noshow')}</td><td>${pct(g('seated'),g('seated')+g('noshow'))}</td><td>${g('won')}</td><td>${pct(g('won'),g('seated'))}</td><td>${g('pending')}</td><td>${g('cancelled')}</td></tr>`;
+  let h=rows.filter(r=>r.inflow||r.booked).map(r=>tr(r.source,k=>+r[k]||0)).join('');
+  h+=tr('合計',A,'total');
+  $('adTable').innerHTML=h;
+}
+const ms=$('mSource');
+ms.innerHTML=['広告合計',...ADS.filter(a=>D.funnel.some(r=>r.source===a&&(r.inflow||r.booked))),'リファラル','全体'].map(x=>`<option>${x}</option>`).join('');
+function drawMonths(){
+  const s=ms.value;
+  const pick=r=>s==='全体'?true:s==='広告合計'?ADS.includes(r.source):r.source===s;
+  $('mTable').innerHTML=months.slice().reverse().map(m=>{const rs=D.funnel.filter(r=>r.month===m&&pick(r));const g=k=>sum(rs,k);
+   if(!g('inflow')&&!g('booked'))return '';
+   return `<tr><td>${mLabel(m)}</td><td>${g('inflow')}</td><td>${g('booked')}</td><td>${pct(g('booked'),g('inflow'))}</td><td>${g('seated')}</td><td>${g('noshow')}</td><td>${pct(g('seated'),g('seated')+g('noshow'))}</td><td>${g('won')}</td><td>${pct(g('won'),g('seated'))}</td><td>${g('pending')}</td></tr>`}).join('');
+}
+function drawFinance(){
+  const F=D.finance.filter(r=>r.contracts>0||r.sales>0);
+  const T=k=>sum(F,k);
+  const last=F[F.length-1]||{sales:0,paid:0,month:''};
+  $('finCards').innerHTML=`
+   <div class="card"><h3>受注額（累計）</h3><div class="money">${yen(T('sales'))}</div><div class="sub">契約 ${T('contracts')}件</div></div>
+   <div class="card"><h3>入金額（累計）</h3><div class="money">${yen(T('paid'))}</div><div class="sub">回収率 ${pct(T('paid'),T('sales'))}</div></div>
+   <div class="card"><h3>未回収</h3><div class="money">${yen(T('sales')-T('paid'))}</div></div>
+   <div class="card"><h3>${last.month?Number(last.month.slice(5))+'月':''}の受注額</h3><div class="money">${yen(last.sales)}</div><div class="sub">入金 ${yen(last.paid)}</div></div>`;
+  const max=Math.max(1,...F.map(r=>r.sales));
+  $('finChart').innerHTML=F.map(r=>`<div class="row"><div class="lab">${mLabel(r.month)}</div><div class="bar"><span style="width:${r.paid/max*100}%;background:var(--navy)"></span><span style="width:${(r.sales-r.paid)/max*100}%;background:var(--orange)"></span></div><div class="val"><b>${yen(r.sales)}</b><small>${r.contracts}件・入金 ${yen(r.paid)}</small></div></div>`).join('');
+}
+function drawCollect(){
+  const C=D.collect, cm=cur;
+  const add=(m,n)=>{let y=+m.slice(0,4),mo=+m.slice(5)+n;while(mo>12){mo-=12;y++}return y+'-'+String(mo).padStart(2,'0')};
+  const S=f=>C.filter(f).reduce((a,r)=>a+r.amount,0);
+  const now=new Date(); const thisM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  $('colCards').innerHTML=`
+   <div class="card"><h3>${Number(thisM.slice(5))}月中（残り）</h3><div class="money">${yen(S(r=>r.month!=='未定'&&r.month<=thisM))}</div><div class="sub">うち未確定 ${yen(S(r=>r.month!=='未定'&&r.month<=thisM&&r.kind==='返事待ち'))}</div></div>
+   <div class="card"><h3>${Number(add(thisM,1).slice(5))}月</h3><div class="money">${yen(S(r=>r.month===add(thisM,1)))}</div><div class="sub">その後2か月 ${yen(S(r=>r.month===add(thisM,2)||r.month===add(thisM,3)))}</div></div>
+   <div class="card"><h3>4か月後以降（分割）</h3><div class="money">${yen(S(r=>r.month!=='未定'&&r.month>=add(thisM,4)))}</div><div class="sub">分割の見込み</div></div>
+   <div class="card"><h3>時期未定</h3><div class="money">${yen(S(r=>r.month==='未定'))}</div><div class="sub">${C.filter(r=>r.month==='未定').length}件（要フォロー）</div></div>`;
+  const kinds=[['予定','var(--navy)','日付決定'],['返事待ち','var(--orange)','未確定'],['目安','var(--green)','分割見込み']];
+  const by={};C.forEach(r=>{if(r.month==='未定')return;(by[r.month]=by[r.month]||{})[r.kind]=((by[r.month]||{})[r.kind]||0)+r.amount});
+  const rows=Object.keys(by).sort().map(m=>({label:mLabel(m),parts:kinds.map(([k,c,l])=>({v:by[m][k]||0,c,l}))}));
+  const unk=S(r=>r.month==='未定'); if(unk) rows.push({label:'時期未定',parts:[{v:unk,c:'var(--gray)',l:'時期未定'}]});
+  rows.forEach(r=>r.total=r.parts.reduce((a,p)=>a+p.v,0));
+  const max=Math.max(1,...rows.map(r=>r.total));
+  $('colChart').innerHTML=rows.map(r=>{const det=r.parts.filter(p=>p.v);return `<div class="row"><div class="lab">${r.label}</div><div class="bar">${det.map(p=>`<span title="${p.l} ${yen(p.v)}" style="width:${p.v/max*100}%;background:${p.c}"></span>`).join('')}</div><div class="val"><b>${yen(r.total)}</b>${det.length>1||det[0].l!=='日付決定'?`<small>${det.map(p=>p.l+' '+yen(p.v)).join(' ／ ')}</small>`:''}</div></div>`}).join('');
+}
+per.addEventListener('change',drawPeriod); ms.addEventListener('change',drawMonths);
+drawPeriod(); drawMonths(); drawFinance(); drawCollect();
+})();
+</script>
+</body>
+</html>
